@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Barisan & Deret - Matematika SMA Fase F</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Fredoka (Playful headers) & Plus Jakarta Sans (Readable body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: '#4F46E5',   // Indigo
+                            secondary: '#0EA5E9', // Sky
+                            accent: '#F59E0B',    // Amber
+                            success: '#10B981',   // Emerald
+                            danger: '#EF4444',    // Rose
+                            dark: '#1E293B',      // Slate 800
+                            light: '#F8FAFC'      // Slate 50
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Game Styles & Animations */
+        body {
+            background-color: #F0F4F8;
+            background-image: radial-gradient(#CBD5E1 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        .game-card {
+            background: #FFFFFF;
+            border: 3px solid #E2E8F0;
+            box-shadow: 0 8px 0 #CBD5E1;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .game-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0 #CBD5E1;
+        }
+
+        .btn-game {
+            border-bottom-width: 4px;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .btn-game:active:not(:disabled) {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+        }
+
+        .btn-game:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #4F46E5;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            cursor: pointer;
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        /* Math fraction styling */
+        .math-formula {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+        }
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+            font-size: 0.9em;
+        }
+        .fraction > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 4px;
+        }
+        .fraction > span:last-child {
+            padding: 0 4px;
+        }
+
+        /* Hide scrollbars cleanly where needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER / HUD BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 px-4 py-2.5 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.navigate('home')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg md:text-xl leading-tight text-indigo-950">MathQuest XI</h1>
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Barisan & Deret • Fase F</p>
+                </div>
+            </div>
+
+            <!-- Game Stats (Level, XP, Audio Toggle) -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Progress Bar Mini -->
+                <div class="hidden sm:flex flex-col w-32 md:w-44">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-indigo-600" id="hud-level">Level 1: Pemula</span>
+                        <span class="text-slate-500" id="hud-progress-text">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Score Badge -->
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1 rounded-full">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span id="hud-score" class="font-display font-bold text-amber-900 text-sm md:text-base">0 XP</span>
+                </div>
+
+                <!-- Audio Controls (Narasi TTS & Efek Suara) -->
+                <button id="btn-audio-toggle" onclick="app.toggleAudio()" title="Aktifkan/Matikan Narasi Suara & Efek" class="btn-game bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-sm font-semibold">
+                    <i id="audio-icon" class="fa-solid fa-volume-high text-indigo-600"></i>
+                    <span class="hidden md:inline" id="audio-label">Suara Aktif</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== NAVIGATION TABS ==================== -->
+    <nav class="bg-white border-b border-slate-200 px-2 py-2 overflow-x-auto no-scrollbar">
+        <div class="max-w-6xl mx-auto flex items-center justify-start md:justify-center gap-1.5 sm:gap-2 min-w-max">
+            <button onclick="app.navigate('home')" data-nav="home" class="nav-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors bg-indigo-600 text-white">
+                <i class="fa-solid fa-house"></i> Beranda
+            </button>
+            <button onclick="app.navigate('materi')" data-nav="materi" class="nav-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-book-open"></i> 1. Materi Interaktif
+            </button>
+            <button onclick="app.navigate('simulasi')" data-nav="simulasi" class="nav-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-flask"></i> 2. Lab Simulasi
+            </button>
+            <button onclick="app.navigate('arena')" data-nav="arena" class="nav-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-gamepad"></i> 3. Arena Misi (C1–C6)
+            </button>
+            <button onclick="app.navigate('refleksi')" data-nav="refleksi" class="nav-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-award"></i> 4. Rangkuman & Refleksi
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ==================== VIEW 1: HOME / BERANDA ==================== -->
+        <section id="view-home" class="view-section animate-pop">
+            <div class="game-card rounded-3xl p-6 md:p-10 bg-gradient-to-br from-indigo-900 via-indigo-800 to-sky-900 text-white border-indigo-950 shadow-xl relative overflow-hidden">
+                <!-- Decorative SVG Circles -->
+                <svg class="absolute right-0 bottom-0 opacity-10 w-72 h-72 pointer-events-none" viewBox="0 0 200 200">
+                    <circle cx="150" cy="150" r="120" fill="#FFF"/>
+                    <circle cx="80" cy="180" r="60" fill="#38BDF8"/>
+                </svg>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="inline-block bg-amber-400 text-indigo-950 font-display font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                            Matematika SMA Kelas XI • Fase F
+                        </span>
+                        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
+                            Taklukkan Pola Bilangan: <span class="text-amber-300">Barisan & Deret!</span>
+                        </h2>
+                        <p class="text-indigo-100 text-base md:text-lg leading-relaxed">
+                            Selamat datang di <strong>MathQuest XI</strong>! Jelajahi dunia pola aritmatika dan geometri melalui visualisasi interaktif, uji eksperimenmu di laboratorium simulasi, dan selesaikan 6 tantangan dari level C1 hingga C6!
+                        </p>
+
+                        <!-- Tujuan Pembelajaran Box -->
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4 mt-4">
+                            <h3 class="font-display font-bold text-amber-300 text-sm uppercase tracking-wider mb-1 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye"></i> Tujuan Pembelajaran
+                            </h3>
+                            <p class="text-sm text-white">
+                                Murid mampu menganalisis pola, menentukan suku ke-<em>n</em>, menghitung jumlah <em>n</em> suku pertama (serta deret geometri tak hingga), dan menyelesaikan masalah kontekstual kehidupan sehari-hari yang berkaitan dengan <strong>barisan dan deret aritmatika maupun geometri</strong>.
+                            </p>
+                        </div>
+
+                        <div class="pt-3 flex flex-wrap gap-3">
+                            <button onclick="app.navigate('materi')" class="btn-game bg-amber-400 hover:bg-amber-300 border-amber-600 text-indigo-950 font-display font-bold text-base px-6 py-3.5 rounded-2xl flex items-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-rocket"></i> Mulai Petualangan
+                            </button>
+                            <button onclick="app.speakText('Selamat datang di Math Quest Sebelas! Mari kita pelajari barisan dan deret aritmatika serta geometri secara interaktif. Klik tombol Mulai Petualangan untuk memulai.')" class="btn-game bg-indigo-700 hover:bg-indigo-600 border-indigo-950 text-white font-semibold text-sm px-4 py-3.5 rounded-2xl flex items-center gap-2">
+                                <i class="fa-solid fa-volume-high"></i> Dengarkan Sambutan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mascot & Gamification Overview -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <!-- Custom SVG Robot/Mascot Illustration -->
+                        <div class="w-48 h-48 sm:w-56 sm:h-56 animate-float flex items-center justify-center">
+                            <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-2xl">
+                                <!-- Glow -->
+                                <circle cx="120" cy="120" r="95" fill="rgba(56, 189, 248, 0.2)"/>
+                                <!-- Antenna -->
+                                <line x1="120" y1="25" x2="120" y2="55" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>
+                                <circle cx="120" cy="22" r="10" fill="#F59E0B"/>
+                                <!-- Ears -->
+                                <rect x="35" y="95" width="18" height="45" rx="9" fill="#38BDF8"/>
+                                <rect x="187" y="95" width="18" height="45" rx="9" fill="#38BDF8"/>
+                                <!-- Head -->
+                                <rect x="50" y="55" width="140" height="115" rx="32" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/>
+                                <!-- Screen Face -->
+                                <rect x="68" y="75" width="104" height="65" rx="18" fill="#0F172A"/>
+                                <!-- Eyes -->
+                                <circle cx="96" cy="105" r="10" fill="#38BDF8"/>
+                                <circle cx="99" cy="102" r="3" fill="#FFFFFF"/>
+                                <circle cx="144" cy="105" r="10" fill="#38BDF8"/>
+                                <circle cx="147" cy="102" r="3" fill="#FFFFFF"/>
+                                <!-- Smile -->
+                                <path d="M 108 122 Q 120 132 132 122" stroke="#10B981" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                <!-- Floating Math Symbols -->
+                                <text x="25" y="65" fill="#FBBF24" font-family="Fredoka" font-weight="bold" font-size="22">Uₙ</text>
+                                <text x="190" y="60" fill="#34D399" font-family="Fredoka" font-weight="bold" font-size="22">Sₙ</text>
+                                <text x="30" y="195" fill="#38BDF8" font-family="Fredoka" font-weight="bold" font-size="20">+b</text>
+                                <text x="185" y="195" fill="#F472B6" font-family="Fredoka" font-weight="bold" font-size="20">×r</text>
+                            </svg>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-3 text-center max-w-xs border border-white/15">
+                            <p class="text-xs text-sky-200 font-medium">
+                                <i class="fa-solid fa-circle-info mr-1"></i> Selesaikan materi, uji simulasi, dan taklukkan semua soal untuk meraih lencana <strong>Master Deret</strong>!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Step Learning Map Cards -->
+            <div class="mt-8">
+                <h3 class="font-display text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-indigo-600"></i> Peta Perjalanan Belajarmu
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Card 1 -->
+                    <div onclick="app.navigate('materi')" class="game-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+                            <span class="text-xs font-bold text-indigo-600 uppercase">Tahap 1</span>
+                            <h4 class="font-display font-bold text-lg text-slate-800 mt-0.5">Eksplorasi Materi</h4>
+                            <p class="text-sm text-slate-600 mt-1">Pahami konsep & rumus Aritmatika, Geometri, dan Tak Hingga secara mendalam.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold text-indigo-600">
+                            <span>Buka Modul</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div onclick="app.navigate('simulasi')" class="game-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-sliders"></i>
+                            </div>
+                            <span class="text-xs font-bold text-sky-600 uppercase">Tahap 2</span>
+                            <h4 class="font-display font-bold text-lg text-slate-800 mt-0.5">Lab Simulasi</h4>
+                            <p class="text-sm text-slate-600 mt-1">Ubah nilai suku awal (<em>a</em>), beda (<em>b</em>), dan rasio (<em>r</em>) untuk melihat animasi balok.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold text-sky-600">
+                            <span>Coba Simulasi</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div onclick="app.navigate('arena')" class="game-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <span class="text-xs font-bold text-amber-600 uppercase">Tahap 3</span>
+                            <h4 class="font-display font-bold text-lg text-slate-800 mt-0.5">Arena Misi C1–C6</h4>
+                            <p class="text-sm text-slate-600 mt-1">6 level tantangan kontekstual sehari-hari dari Mengingat (C1) hingga Mencipta (C6).</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold text-amber-600">
+                            <span>Mulai Tantangan</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div onclick="app.navigate('refleksi')" class="game-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-600 uppercase">Tahap 4</span>
+                            <h4 class="font-display font-bold text-lg text-slate-800 mt-0.5">Rangkuman & Refleksi</h4>
+                            <p class="text-sm text-slate-600 mt-1">Tinjau kembali peta rumus dan catat refleksi pencapaian belajarmu.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold text-emerald-600">
+                            <span>Lihat Ringkasan</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: MATERI INTERAKTIF ==================== -->
+        <section id="view-materi" class="view-section hidden animate-pop">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-100 px-3 py-1 rounded-full">Modul Pembelajaran Terperinci</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Konsep Barisan dan Deret</h2>
+                </div>
+                <!-- Sub-tab Materi -->
+                <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border-2 border-slate-200">
+                    <button onclick="app.switchMateriTab('aritmatika')" id="tab-mat-aritmatika" class="px-4 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white transition-all">
+                        A. Aritmatika
+                    </button>
+                    <button onclick="app.switchMateriTab('geometri')" id="tab-mat-geometri" class="px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 transition-all">
+                        B. Geometri & Tak Hingga
+                    </button>
+                    <button onclick="app.switchMateriTab('perbandingan')" id="tab-mat-perbandingan" class="px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 transition-all">
+                        C. Perbedaan Kunci
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUB-TAB A: BARISAN & DERET ARITMATIKA -->
+            <div id="materi-aritmatika" class="space-y-6">
+                <div class="game-card rounded-3xl p-6 md:p-8">
+                    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-indigo-900">1. Barisan & Deret Aritmatika (Pola Penjumlahan Tetap)</h3>
+                            <p class="text-slate-600 text-sm mt-1">Perubahan nilai antarsuku selalu memiliki selisih (beda) yang konstan.</p>
+                        </div>
+                        <button onclick="app.speakText('Barisan aritmatika adalah barisan bilangan dengan selisih atau beda antara dua suku yang berurutan selalu tetap. Beda dilambangkan dengan huruf b, yaitu suku ke n dikurangi suku sebelumnya. Sedangkan deret aritmatika adalah jumlah dari seluruh suku pada barisan aritmatika tersebut.')" class="btn-game bg-indigo-100 hover:bg-indigo-200 border-indigo-300 text-indigo-800 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-volume-high"></i> Dengarkan Penjelasan
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Penjelasan Konsep & Rumus -->
+                        <div class="space-y-4">
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                                <h4 class="font-bold text-indigo-700 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-list-ol"></i> Barisan Aritmatika (Menentukan Suku ke-<em>n</em>)
+                                </h4>
+                                <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                    Jika suku pertama adalah <strong class="text-indigo-700"><em>a</em></strong> (atau <em>U₁</em>) dan selisih tetapnya adalah <strong class="text-indigo-700"><em>b</em></strong> (beda), maka susunan sukunya adalah:
+                                    <br><span class="font-mono text-xs bg-white px-2 py-1 rounded border inline-block mt-1">a, (a + b), (a + 2b), (a + 3b), ..., a + (n - 1)b</span>
+                                </p>
+                                <div class="bg-indigo-900 text-white p-4 rounded-xl text-center">
+                                    <p class="text-xs text-indigo-300 uppercase font-bold tracking-wider mb-1">Rumus Suku ke-n (Uₙ)</p>
+                                    <p class="text-xl sm:text-2xl font-bold tracking-wide">Uₙ = a + (n - 1)b</p>
+                                    <p class="text-xs text-indigo-200 mt-1">dengan beda: <strong>b = Uₙ - Uₙ₋₁</strong></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                                <h4 class="font-bold text-sky-700 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-plus-minus"></i> Deret Aritmatika (Jumlah <em>n</em> Suku Pertama)
+                                </h4>
+                                <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                    Deret aritmatika (<strong class="text-sky-700"><em>Sₙ</em></strong>) adalah penjumlahan dari suku pertama hingga suku ke-<em>n</em>: <span class="font-mono text-xs">Sₙ = U₁ + U₂ + U₃ + ... + Uₙ</span>.
+                                </p>
+                                <div class="bg-sky-900 text-white p-4 rounded-xl text-center space-y-2">
+                                    <p class="text-xs text-sky-300 uppercase font-bold tracking-wider">Rumus Jumlah n Suku Pertama (Sₙ)</p>
+                                    <div class="text-lg sm:text-xl font-bold">
+                                        Sₙ = <div class="fraction"><span>n</span><span>2</span></div> (a + Uₙ) &nbsp;atau&nbsp; Sₙ = <div class="fraction"><span>n</span><span>2</span></div> [2a + (n - 1)b]
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contoh Kontekstual & Visualisasi Langkah Demi Langkah -->
+                        <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-5 flex flex-col justify-between">
+                            <div>
+                                <span class="bg-amber-400 text-amber-950 text-xs font-bold px-2.5 py-1 rounded-lg uppercase">Contoh Penerapan Sehari-hari</span>
+                                <h4 class="font-display font-bold text-lg text-slate-800 mt-2">Menabung Rutin Setiap Pekan</h4>
+                                <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+                                    Rani mulai menabung di minggu pertama sebesar <strong>Rp20.000</strong>. Karena uang sakunya bertambah, setiap minggu berikutnya ia menabung <strong>Rp5.000 lebih banyak</strong> dari minggu sebelumnya. Berapa uang yang ditabung Rani pada <strong>minggu ke-8</strong>, dan berapa <strong>total tabungannya</strong> selama 8 minggu?
+                                </p>
+
+                                <!-- Interactive Step Reveal -->
+                                <div class="mt-4 space-y-2">
+                                    <div class="bg-white p-3 rounded-xl border border-amber-200 text-sm">
+                                        <strong class="text-indigo-700">Diketahui:</strong> Suku awal (<span class="font-mono">a</span>) = 20.000; Beda (<span class="font-mono">b</span>) = +5.000; Banyak minggu (<span class="font-mono">n</span>) = 8.
+                                    </div>
+                                    <div class="bg-white p-3 rounded-xl border border-amber-200 text-sm">
+                                        <strong class="text-indigo-700">1) Tabungan Minggu ke-8 (U₈):</strong><br>
+                                        <span class="font-mono text-xs text-slate-600">U₈ = 20.000 + (8 - 1) × 5.000 = 20.000 + 35.000 = <strong>Rp55.000</strong></span>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-xl border border-amber-200 text-sm">
+                                        <strong class="text-sky-700">2) Total Tabungan 8 Minggu (S₈):</strong><br>
+                                        <span class="font-mono text-xs text-slate-600">S₈ = (8 / 2) × (20.000 + 55.000) = 4 × 75.000 = <strong>Rp300.000</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mini Check Quiz -->
+                            <div class="mt-4 pt-4 border-t border-amber-200">
+                                <p class="text-xs font-bold text-amber-900 mb-2"><i class="fa-solid fa-lightbulb text-amber-500"></i> Cek Pemahaman Cepat:</p>
+                                <p class="text-xs text-slate-700 mb-2">Jika barisan aritmatika dimulai dari 4, 9, 14, 19, ..., berapakah suku ke-6 (U₆)?</p>
+                                <div class="flex gap-2">
+                                    <button onclick="app.quickCheck(this, false, 'Belum tepat. Bedanya b = 9 - 4 = 5. Coba hitung 4 + (5 × 5).')" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100">24</button>
+                                    <button onclick="app.quickCheck(this, true, 'Benar! U₆ = 4 + (6 - 1)×5 = 4 + 25 = 29. (+10 XP)')" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100">29</button>
+                                    <button onclick="app.quickCheck(this, false, 'Belum tepat. Itu adalah suku ke-7.')" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100">34</button>
+                                </div>
+                                <p class="quick-feedback text-xs font-semibold mt-2 hidden"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB B: BARISAN & DERET GEOMETRI -->
+            <div id="materi-geometri" class="space-y-6 hidden">
+                <div class="game-card rounded-3xl p-6 md:p-8">
+                    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-emerald-900">2. Barisan & Deret Geometri (Pola Perkalian Tetap)</h3>
+                            <p class="text-slate-600 text-sm mt-1">Perbandingan (rasio) antara dua suku yang berurutan selalu konstan.</p>
+                        </div>
+                        <button onclick="app.speakText('Barisan geometri adalah barisan bilangan dengan perbandingan atau rasio antara dua suku berurutan selalu tetap. Rasio dilambangkan dengan huruf r, yaitu suku ke n dibagi suku sebelumnya. Jika nilai mutlak rasio kurang dari satu, deret geometri tak hingga memiliki jumlah yang konvergen, yaitu a dibagi satu dikurangi r.')" class="btn-game bg-emerald-100 hover:bg-emerald-200 border-emerald-300 text-emerald-800 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-volume-high"></i> Dengarkan Penjelasan
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <!-- Barisan Geometri -->
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                                <h4 class="font-bold text-emerald-700 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-line"></i> Barisan Geometri (Suku ke-<em>n</em>)
+                                </h4>
+                                <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                    Dengan suku awal <strong class="text-emerald-700"><em>a</em></strong> dan pengali tetap <strong class="text-emerald-700"><em>r</em></strong> (rasio), susunan sukunya berbentuk:
+                                    <br><span class="font-mono text-xs bg-white px-2 py-1 rounded border inline-block mt-1">a, ar, ar², ar³, ..., arⁿ⁻¹</span>
+                                </p>
+                                <div class="bg-emerald-900 text-white p-4 rounded-xl text-center">
+                                    <p class="text-xs text-emerald-300 uppercase font-bold tracking-wider mb-1">Rumus Suku ke-n (Uₙ)</p>
+                                    <p class="text-xl sm:text-2xl font-bold tracking-wide">Uₙ = a · r<sup>n-1</sup></p>
+                                    <p class="text-xs text-emerald-200 mt-1">dengan rasio: <strong>r = Uₙ / Uₙ₋₁</strong></p>
+                                </div>
+                            </div>
+
+                            <!-- Deret Geometri & Tak Hingga -->
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                                <h4 class="font-bold text-teal-700 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-infinity"></i> Deret Geometri & Tak Hingga (S<sub>∞</sub>)
+                                </h4>
+                                <div class="bg-teal-900 text-white p-4 rounded-xl space-y-3 text-sm">
+                                    <div class="flex flex-col sm:flex-row justify-between items-center gap-2 border-b border-teal-700 pb-2">
+                                        <span class="text-teal-200 font-semibold">Untuk r &gt; 1:</span>
+                                        <span class="font-bold text-base">Sₙ = <div class="fraction"><span>a(rⁿ - 1)</span><span>r - 1</span></div></span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row justify-between items-center gap-2 border-b border-teal-700 pb-2">
+                                        <span class="text-teal-200 font-semibold">Untuk r &lt; 1:</span>
+                                        <span class="font-bold text-base">Sₙ = <div class="fraction"><span>a(1 - rⁿ)</span><span>1 - r</span></div></span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row justify-between items-center gap-2 pt-1">
+                                        <span class="text-amber-300 font-bold">Tak Hingga (-1 &lt; r &lt; 1):</span>
+                                        <span class="font-bold text-lg text-amber-300">S<sub>∞</sub> = <div class="fraction"><span>a</span><span>1 - r</span></div></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contoh Kontekstual Geometri -->
+                        <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-5 flex flex-col justify-between">
+                            <div>
+                                <span class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg uppercase">Contoh Penerapan Sehari-hari</span>
+                                <h4 class="font-display font-bold text-lg text-slate-800 mt-2">Pembelahan Bakteri di Laboratorium</h4>
+                                <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+                                    Sebuah kultur bakteri di laboratorium awalnya berjumlah <strong>50 sel</strong>. Setiap <strong>30 menit</strong>, setiap bakteri membelah diri menjadi <strong>2 sel</strong>. Berapakah jumlah bakteri setelah <strong>2 jam</strong>?
+                                </p>
+
+                                <div class="mt-4 space-y-2">
+                                    <div class="bg-white p-3 rounded-xl border border-emerald-200 text-sm">
+                                        <strong class="text-emerald-700">Analisis Waktu:</strong> 2 jam = 120 menit. Karena membelah setiap 30 menit, terjadi pembelahan sebanyak <span class="font-mono">120 / 30 = 4 kali</span>.
+                                    </div>
+                                    <div class="bg-white p-3 rounded-xl border border-emerald-200 text-sm">
+                                        <strong class="text-emerald-700">Identifikasi Variabel:</strong><br>
+                                        <span class="font-mono text-xs text-slate-600">Awal (a) = 50; Rasio (r) = 2; Banyak pembelahan = 4 kali (mencari suku setelah 4 kali belah, yaitu U₅).</span>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-xl border border-emerald-200 text-sm">
+                                        <strong class="text-teal-700">Perhitungan Akhir:</strong><br>
+                                        <span class="font-mono text-xs text-slate-600">Jumlah = a × r⁴ = 50 × 2⁴ = 50 × 16 = <strong>800 bakteri</strong>.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mini Check Quiz -->
+                            <div class="mt-4 pt-4 border-t border-emerald-200">
+                                <p class="text-xs font-bold text-emerald-900 mb-2"><i class="fa-solid fa-lightbulb text-amber-500"></i> Cek Pemahaman Cepat:</p>
+                                <p class="text-xs text-slate-700 mb-2">Sebuah bola dijatuhkan dari ketinggian 12 m dan memantul 1/2 kali tinggi sebelumnya. Berapa jumlah deret tak hingganya (a = 12, r = 1/2)?</p>
+                                <div class="flex gap-2">
+                                    <button onclick="app.quickCheck(this, false, 'Coba lagi: S∞ = 12 / (1 - 1/2) = 12 / (1/2).')" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100">18 m</button>
+                                    <button onclick="app.quickCheck(this, true, 'Tepat sekali! S∞ = 12 / (1 - 0,5) = 12 / 0,5 = 24 m. (+10 XP)')" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100">24 m</button>
+                                    <button onclick="app.quickCheck(this, false, 'Terlalu besar. Pembaginya adalah 1 - 1/2 = 1/2.')" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-100">36 m</button>
+                                </div>
+                                <p class="quick-feedback text-xs font-semibold mt-2 hidden"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB C: PERBEDAAN KUNCI -->
+            <div id="materi-perbandingan" class="space-y-6 hidden">
+                <div class="game-card rounded-3xl p-6 md:p-8">
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mb-4">Tabel Perbandingan: Aritmatika vs Geometri</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse rounded-xl overflow-hidden">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-sm">
+                                    <th class="p-3.5">Aspek Pembanding</th>
+                                    <th class="p-3.5 bg-indigo-700">Barisan & Deret Aritmatika</th>
+                                    <th class="p-3.5 bg-emerald-700">Barisan & Deret Geometri</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-sm bg-white">
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slate-700">Pola Perubahan</td>
+                                    <td class="p-3.5">Penjumlahan / Pengurangan tetap (<strong>+b</strong> atau <strong>-b</strong>)</td>
+                                    <td class="p-3.5">Perkalian / Pembagian tetap (<strong>×r</strong> atau <strong>÷r</strong>)</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3.5 font-bold text-slate-700">Konstanta Pola</td>
+                                    <td class="p-3.5 font-mono">Beda (b) = U₂ - U₁ = U₃ - U₂</td>
+                                    <td class="p-3.5 font-mono">Rasio (r) = U₂ / U₁ = U₃ / U₂</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slate-700">Grafik Pertumbuhan</td>
+                                    <td class="p-3.5">Linear (Garis lurus naik atau turun konstan)</td>
+                                    <td class="p-3.5">Eksponensial (Melengkung tajam naik atau melandai)</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3.5 font-bold text-slate-700">Rumus Suku ke-<em>n</em></td>
+                                    <td class="p-3.5 font-mono font-bold text-indigo-700">Uₙ = a + (n - 1)b</td>
+                                    <td class="p-3.5 font-mono font-bold text-emerald-700">Uₙ = a · rⁿ⁻¹</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slate-700">Kata Kunci Soal Cerita</td>
+                                    <td class="p-3.5">"Bertambah tetap Rp...", "Selisih kursi tiap baris...", "Bunga tunggal"</td>
+                                    <td class="p-3.5">"Membelah diri menjadi 2...", "Menyusut 20% tiap jam...", "Bunga majemuk"</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="app.navigate('simulasi')" class="btn-game bg-indigo-600 hover:bg-indigo-500 border-indigo-800 text-white font-display font-bold px-6 py-3 rounded-2xl flex items-center gap-2">
+                            Lanjut ke Lab Simulasi <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: LAB SIMULASI INTERAKTIF ==================== -->
+        <section id="view-simulasi" class="view-section hidden animate-pop">
+            <div class="mb-5">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-3 py-1 rounded-full">Eksperimen Visual</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Laboratorium Barisan & Deret</h2>
+                <p class="text-slate-600 text-sm">Geser kontrol di bawah ini untuk melihat perbedaan pertumbuhan linear (Aritmatika) dan eksponensial (Geometri) secara langsung!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Control Panel -->
+                <div class="lg:col-span-4 game-card rounded-3xl p-5 space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-2">1. Pilih Jenis Pola</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="sim-type-arit" onclick="sim.setType('aritmatika')" class="py-2.5 px-3 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow">
+                                Aritmatika (+b)
+                            </button>
+                            <button id="sim-type-geom" onclick="sim.setType('geometri')" class="py-2.5 px-3 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200">
+                                Geometri (×r)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slider Suku Awal (a) -->
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1">
+                            <span class="text-slate-700">Suku Pertama (a):</span>
+                            <span id="sim-val-a" class="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">2</span>
+                        </div>
+                        <input type="range" id="sim-slider-a" min="1" max="10" step="1" value="2" oninput="sim.update()" class="w-full">
+                    </div>
+
+                    <!-- Slider Beda (b) atau Rasio (r) -->
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1">
+                            <span id="sim-label-br" class="text-slate-700">Beda (b):</span>
+                            <span id="sim-val-br" class="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">3</span>
+                        </div>
+                        <input type="range" id="sim-slider-br" min="-2" max="5" step="1" value="3" oninput="sim.update()" class="w-full">
+                        <p id="sim-hint-br" class="text-[11px] text-slate-500 mt-1">Setiap suku ditambah dengan nilai b.</p>
+                    </div>
+
+                    <!-- Slider Jumlah Suku (n) -->
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1">
+                            <span class="text-slate-700">Banyak Suku (n):</span>
+                            <span id="sim-val-n" class="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">6</span>
+                        </div>
+                        <input type="range" id="sim-slider-n" min="3" max="8" step="1" value="6" oninput="sim.update()" class="w-full">
+                    </div>
+
+                    <!-- Live Calculation Output -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2">
+                        <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                            <span class="text-xs text-slate-400">Suku Terakhir (<span id="sim-un-label">U₆</span>):</span>
+                            <span id="sim-un-result" class="font-display font-bold text-lg text-amber-400">17</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-slate-400">Jumlah Deret (<span id="sim-sn-label">S₆</span>):</span>
+                            <span id="sim-sn-result" class="font-display font-bold text-xl text-emerald-400">57</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Stage (Canvas & Sequence Pills) -->
+                <div class="lg:col-span-8 game-card rounded-3xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-display font-bold text-lg text-slate-800">Visualisasi Batang Suku (U₁ hingga Uₙ)</h3>
+                            <span id="sim-formula-badge" class="font-mono text-xs font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
+                                Uₙ = 2 + (n - 1)3
+                            </span>
+                        </div>
+
+                        <!-- Responsive Canvas Container -->
+                        <div class="w-full h-64 sm:h-72 bg-slate-50 rounded-2xl border-2 border-slate-200 relative overflow-hidden">
+                            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Sequence Breakdown Chips -->
+                    <div class="mt-4">
+                        <p class="text-xs font-bold text-slate-500 uppercase mb-2">Rincian Barisan Bilangan:</p>
+                        <div id="sim-sequence-list" class="flex flex-wrap items-center gap-2">
+                            <!-- Generated dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: ARENA MISI (LATIHAN C1 - C6) ==================== -->
+        <section id="view-arena" class="view-section hidden animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Evaluasi Bertingkat Taksonomi Bloom</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Arena Misi: Level C1 hingga C6</h2>
+                </div>
+                <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border-2 border-slate-200">
+                    <span class="text-xs font-bold text-slate-500">Misi Selesai:</span>
+                    <span id="arena-completed-count" class="font-display font-bold text-indigo-600 text-lg">0 / 6</span>
+                </div>
+            </div>
+
+            <!-- Level Selector Pills (C1 - C6) -->
+            <div id="level-selector" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-6">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Active Question Card -->
+            <div id="question-container" class="game-card rounded-3xl p-6 md:p-8 relative">
+                <!-- Header Question -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span id="q-bloom-badge" class="bg-indigo-600 text-white font-display font-bold text-xs px-3 py-1.5 rounded-xl">
+                            C1 • Mengingat
+                        </span>
+                        <span id="q-topic-badge" class="bg-slate-100 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl">
+                            Barisan Aritmatika
+                        </span>
+                    </div>
+                    <button onclick="quiz.readCurrentQuestion()" class="btn-game bg-sky-100 hover:bg-sky-200 border-sky-300 text-sky-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-volume-high"></i> Bacakan Soal
+                    </button>
+                </div>
+
+                <!-- Context / Story Illustration Banner -->
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 mb-5 flex items-start gap-3.5">
+                    <div id="q-icon-box" class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl text-indigo-600 shrink-0">
+                        <i class="fa-solid fa-chair"></i>
+                    </div>
+                    <div>
+                        <h4 id="q-context-title" class="font-display font-bold text-sm text-indigo-950 uppercase tracking-wide">Konteks Kehidupan Sehari-hari</h4>
+                        <p id="q-text" class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed mt-1">
+                            Memuat pertanyaan...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Answer Options Grid -->
+                <div id="q-options" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Immediate Feedback & Detailed Solution Box -->
+                <div id="q-feedback-box" class="hidden rounded-2xl p-5 border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="q-feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg shrink-0">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h4 id="q-feedback-title" class="font-display font-bold text-lg">Jawaban Tepat!</h4>
+                            <p id="q-feedback-msg" class="text-sm mt-0.5 font-medium"></p>
+                            
+                            <!-- Pembahasan Lengkap -->
+                            <div class="mt-3 bg-white/90 rounded-xl p-4 border border-slate-200/80 text-sm text-slate-700 space-y-1.5">
+                                <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-chalkboard-user text-indigo-600"></i> Pembahasan Langkah demi Langkah:
+                                </p>
+                                <div id="q-explanation" class="leading-relaxed"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Footer inside Question Card -->
+                <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <button id="btn-prev-q" onclick="quiz.prevQuestion()" class="btn-game bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700 font-bold text-sm px-4 py-2.5 rounded-xl flex items-center gap-2">
+                        <i class="fa-solid fa-chevron-left"></i> Soal Sebelumnya
+                    </button>
+                    <button id="btn-next-q" onclick="quiz.nextQuestion()" class="btn-game bg-indigo-600 hover:bg-indigo-500 border-indigo-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl flex items-center gap-2">
+                        Soal Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: RANGKUMAN & REFLEKSI ==================== -->
+        <section id="view-refleksi" class="view-section hidden animate-pop">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Rangkuman Materi -->
+                <div class="lg:col-span-7 game-card rounded-3xl p-6 md:p-8 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">Peta Konsep Akhir</span>
+                            <h2 class="font-display text-2xl font-bold text-slate-800 mt-2">Rangkuman Pembelajaran</h2>
+                        </div>
+                        <button onclick="app.speakText('Rangkuman pembelajaran. Pertama, gunakan barisan dan deret aritmatika jika perubahan antar suku bersifat penjumlahan tetap. Kedua, gunakan barisan dan deret geometri jika perubahan bersifat perkalian rasio tetap. Ketiga, deret geometri tak hingga konvergen hanya berlaku jika rasio berada di antara negatif satu dan satu.')" class="btn-game bg-emerald-100 hover:bg-emerald-200 border-emerald-300 text-emerald-800 px-3 py-2 rounded-xl text-xs font-bold">
+                            <i class="fa-solid fa-volume-high"></i> Dengarkan
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                            <h4 class="font-display font-bold text-indigo-900 text-base mb-1">1. Kapan Menggunakan Aritmatika?</h4>
+                            <p class="text-slate-700">Saat pertambahan atau pengurangan nilai selalu <strong>konstan (beda = b)</strong>. Contoh: peningkatan produksi tetap tiap bulan, susunan kursi gedung pertunjukan, atau tabungan dengan kenaikan nominal tetap.</p>
+                            <div class="mt-2 font-mono text-xs font-bold text-indigo-800 bg-white p-2 rounded-lg border border-indigo-100">
+                                Uₙ = a + (n - 1)b &nbsp;|&nbsp; Sₙ = ½n (a + Uₙ)
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <h4 class="font-display font-bold text-emerald-900 text-base mb-1">2. Kapan Menggunakan Geometri?</h4>
+                            <p class="text-slate-700">Saat pertumbuhan atau peluruhan terjadi secara <strong>kelipatan/persentase tetap (rasio = r)</strong>. Contoh: pembelahan sel, peluruhan zat radioaktif, bunga majemuk bank, dan pantulan bola.</p>
+                            <div class="mt-2 font-mono text-xs font-bold text-emerald-800 bg-white p-2 rounded-lg border border-emerald-100">
+                                Uₙ = a · rⁿ⁻¹ &nbsp;|&nbsp; S<sub>∞</sub> = a / (1 - r) untuk |r| &lt; 1
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                            <h4 class="font-display font-bold text-amber-900 text-base mb-1">3. Strategi Menyelesaikan Soal Kontekstual (HOTS)</h4>
+                            <ul class="list-disc list-inside text-slate-700 space-y-1">
+                                <li>Identifikasi apakah soal menanyakan <strong>nilai pada waktu/urutan ke-n (Uₙ)</strong> atau <strong>akumulasi total keseluruhan (Sₙ)</strong>.</li>
+                                <li>Perhatikan periode waktu pada soal geometri (misal: membelah tiap 20 menit selama 2 jam berarti terjadi 6 kali pembelahan, sehingga mencari suku ke-7).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Refleksi Diri & Sertifikat Pencapaian -->
+                <div class="lg:col-span-5 game-card rounded-3xl p-6 md:p-8 flex flex-col justify-between bg-gradient-to-b from-white to-indigo-50/50">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-slate-800 mb-1">Refleksi & Evaluasi Diri</h3>
+                        <p class="text-xs text-slate-500 mb-4">Centang kompetensi yang sudah kamu kuasai hari ini:</p>
+
+                        <!-- Achievement Summary Box -->
+                        <div class="bg-indigo-900 text-white rounded-2xl p-4 mb-5 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-indigo-300 uppercase font-bold">Status Pencapaianmu</p>
+                                <h4 id="ref-rank-title" class="font-display text-lg font-bold text-amber-300 mt-0.5">Penjelajah Pemula</h4>
+                                <p id="ref-score-detail" class="text-xs text-indigo-100 mt-1">Skor: 0 XP • Misi C1–C6: 0/6</p>
+                            </div>
+                            <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-3xl text-amber-400">
+                                <i class="fa-solid fa-medal"></i>
+                            </div>
+                        </div>
+
+                        <!-- Checklist Refleksi -->
+                        <div class="space-y-2.5 text-sm">
+                            <label class="flex items-start gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-400">
+                                <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded">
+                                <span class="text-slate-700">Saya dapat membedakan pola barisan aritmatika dan geometri.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-400">
+                                <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded">
+                                <span class="text-slate-700">Saya mampu menghitung suku ke-<em>n</em> dan jumlah <em>n</em> suku pertama.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-400">
+                                <input type="checkbox" class="mt-1 w-4 h-4 text-indigo-600 rounded">
+                                <span class="text-slate-700">Saya dapat menerapkan konsep deret dalam masalah sehari-hari.</span>
+                            </label>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Catatan / Kesan Belajarmu:</label>
+                            <textarea id="ref-notes" rows="2" placeholder="Tuliskan bagian materi yang paling menarik atau masih perlu dilatih..." class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-200 flex gap-2">
+                        <button onclick="app.saveReflection()" class="btn-game flex-grow bg-emerald-600 hover:bg-emerald-500 border-emerald-800 text-white font-display font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-double"></i> Simpan Refleksi
+                        </button>
+                        <button onclick="app.resetProgress()" title="Ulangi Permainan dari Awal" class="btn-game bg-slate-200 hover:bg-slate-300 border-slate-400 text-slate-700 font-bold py-3 px-4 rounded-xl text-sm">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== CUSTOM TOAST / NOTIFICATION MODAL ==================== -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 animate-pop">
+        <div id="toast-icon" class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-bell"></i>
+        </div>
+        <p id="toast-msg" class="text-sm font-medium"></p>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+        <p>Media Pembelajaran Interaktif Matematika SMA Kelas XI (Fase F) • Materi Barisan & Deret</p>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        /**
+         * Sound & Speech Synthesis Engine (Web Audio API + SpeechSynthesis)
+         * Tanpa musik latar, hanya efek umpan balik & narasi pendukung ramah murid.
+         */
+        const audioEngine = {
+            enabled: true,
+            ctx: null,
+
+            init() {
+                if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+
+            playTone(type) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const now = this.ctx.currentTime;
+                    if (type === 'success') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(523.25, now); // C5
+                        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                        osc.start(now);
+                        osc.stop(now + 0.45);
+                    } else if (type === 'error') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(220, now);
+                        osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                        osc.start(now);
+                        osc.stop(now + 0.3);
+                    } else {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(440, now);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                        osc.start(now);
+                        osc.stop(now + 0.1);
+                    }
+                } catch (e) {
+                    console.warn('Audio playback skipped:', e);
+                }
+            },
+
+            speak(text) {
+                if (!this.enabled || !('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 1.02;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        /**
+         * Bank Soal Taksonomi Bloom C1 - C6 (Kontekstual Kehidupan Sehari-hari)
+         */
+        const BLOOM_QUESTIONS = [
+            {
+                id: 1,
+                bloom: "C1 • Mengingat",
+                topic: "Konsep Dasar Barisan",
+                icon: "fa-coins",
+                contextTitle: "Pola Tabungan Harian",
+                text: "Dina menyisihkan uang sakunya setiap hari dengan catatan: Hari ke-1 Rp5.000, Hari ke-2 Rp8.000, Hari ke-3 Rp11.000, dan Hari ke-4 Rp14.000. Berdasarkan pola tersebut, istilah dan nilai konstanta perubahan yang tepat adalah...",
+                options: [
+                    "Barisan Geometri dengan rasio (r) = 3.000",
+                    "Barisan Aritmatika dengan beda (b) = 3.000",
+                    "Barisan Aritmatika dengan suku awal (a) = 3.000",
+                    "Deret Geometri dengan beda (b) = 5.000"
+                ],
+                correctIndex: 1,
+                xp: 15,
+                explanation: "Perubahan uang dari hari ke hari selalu bertambah tetap sebesar Rp3.000 (8.000 - 5.000 = 3.000). Karena polanya penjumlahan tetap, maka disebut <strong>Barisan Aritmatika</strong> dengan <strong>beda (b) = 3.000</strong>."
+            },
+            {
+                id: 2,
+                bloom: "C2 • Memahami",
+                topic: "Barisan Geometri",
+                icon: "fa-virus",
+                contextTitle: "Pengamatan Biologi di Lab",
+                text: "Sebuah sel amuba membelah diri menjadi 2 setiap 15 menit. Jika mula-mula terdapat 10 sel amuba di cawan petri, manakah pernyataan yang benar mengenai model matematika jumlah sel setelah 1 jam?",
+                options: [
+                    "Terjadi 4 kali pembelahan, sehingga jumlah sel dihitung dengan 10 × 2⁴",
+                    "Terjadi 4 kali pembelahan, sehingga jumlah sel dihitung dengan 10 + (4 × 2)",
+                    "Terjadi 3 kali pembelahan, sehingga jumlah sel dihitung dengan 10 × 2³",
+                    "Terjadi 60 kali pembelahan, sehingga jumlah sel dihitung dengan 10 × 2⁶⁰"
+                ],
+                correctIndex: 0,
+                xp: 15,
+                explanation: "1 jam = 60 menit. Karena membelah setiap 15 menit, maka banyak pembelahan = 60 ÷ 15 = <strong>4 kali</strong>. Dengan awal a = 10 dan rasio r = 2, jumlah sel setelah 4 kali pembelahan adalah <strong>10 × 2⁴ = 160 sel</strong>."
+            },
+            {
+                id: 3,
+                bloom: "C3 • Menerapkan",
+                topic: "Deret Aritmatika",
+                icon: "fa-chair",
+                contextTitle: "Tata Kursi Gedung Teater",
+                text: "Sebuah gedung pertunjukan seni memiliki 10 baris kursi. Baris paling depan (baris ke-1) berisi 16 kursi, baris ke-2 berisi 20 kursi, baris ke-3 berisi 24 kursi, dan seterusnya bertambah tetap. Berapakah total seluruh kursi yang tersedia di gedung tersebut?",
+                options: [
+                    "52 kursi",
+                    "320 kursi",
+                    "340 kursi",
+                    "360 kursi"
+                ],
+                correctIndex: 2,
+                xp: 20,
+                explanation: "Diketahui: a = 16, b = 20 - 16 = 4, dan n = 10.<br>Gunakan rumus Deret Aritmatika: <br>S₁₀ = (10/2) × [2(16) + (10 - 1)4]<br>S₁₀ = 5 × [32 + 36] = 5 × 68 = <strong>340 kursi</strong>."
+            },
+            {
+                id: 4,
+                bloom: "C4 • Menganalisis",
+                topic: "Deret Geometri Tak Hingga",
+                icon: "fa-basketball",
+                contextTitle: "Pantulan Bola Basket",
+                text: "Sebuah bola basket dijatuhkan dari ketinggian 8 meter di atas lantai datar. Setiap kali memantul, bola mencapai ketinggian 3/4 dari tinggi sebelumnya. Analisislah panjang seluruh lintasan bola sampai bola berhenti memantul!",
+                options: [
+                    "32 meter",
+                    "48 meter",
+                    "56 meter",
+                    "64 meter"
+                ],
+                correctIndex: 2,
+                xp: 25,
+                explanation: "Lintasan bola terdiri dari lintasan turun dan naik:<br>• <strong>Lintasan Turun:</strong> a = 8, r = 3/4 → S<sub>turun</sub> = 8 / (1 - 3/4) = 8 / (1/4) = 32 m.<br>• <strong>Lintasan Naik:</strong> pantulan pertama a = 8 × 3/4 = 6 → S<sub>naik</sub> = 6 / (1 - 3/4) = 24 m.<br>• <strong>Total Lintasan:</strong> 32 + 24 = <strong>56 meter</strong>."
+            },
+            {
+                id: 5,
+                bloom: "C5 • Mengevaluasi",
+                topic: "Perbandingan Aritmatika vs Geometri",
+                icon: "fa-hand-holding-dollar",
+                contextTitle: "Keputusan Skema Bonus Kerja",
+                text: "Sebuah perusahaan rintisan menawarkan 2 pilihan bonus proyek selama 6 bulan kepada Budi:<br>• <strong>Skema A:</strong> Bulan ke-1 Rp1.000.000, lalu naik tetap Rp400.000 tiap bulan.<br>• <strong>Skema B:</strong> Bulan ke-1 Rp200.000, lalu selalu berlipat 2 kali tiap bulan.<br>Evaluasilah skema mana yang memberikan total pendapatan lebih besar selama 6 bulan beserta selisihnya!",
+                options: [
+                    "Skema A lebih besar dengan selisih Rp600.000",
+                    "Skema B lebih besar dengan selisih Rp600.000",
+                    "Skema B lebih besar dengan selisih Rp2.600.000",
+                    "Kedua skema menghasilkan total bonus yang sama besar"
+                ],
+                correctIndex: 1,
+                xp: 25,
+                explanation: "• <strong>Total Skema A (Aritmatika):</strong> S₆ = (6/2) × [2(1.000.000) + 5(400.000)] = 3 × 4.000.000 = <strong>Rp12.000.000</strong>.<br>• <strong>Total Skema B (Geometri):</strong> S₆ = 200.000 × (2⁶ - 1) / (2 - 1) = 200.000 × 63 = <strong>Rp12.600.000</strong>.<br>Jadi, <strong>Skema B lebih menguntungkan dengan selisih Rp600.000</strong>."
+            },
+            {
+                id: 6,
+                bloom: "C6 • Mencipta",
+                topic: "Pemodelan Masalah Kontekstual",
+                icon: "fa-seedling",
+                contextTitle: "Perencanaan Produksi UMKM",
+                text: "Sebuah UMKM keripik menargetkan total produksi mencapai tepat <strong>1.500 bungkus</strong> dalam waktu <strong>5 bulan</strong>. Pada bulan pertama, mereka mampu memproduksi 200 bungkus. Jika pemilik ingin membuat jadwal kenaikan produksi yang <strong>tetap setiap bulannya</strong> agar target tercapai, model barisan produksi bulanan yang harus dirancang adalah...",
+                options: [
+                    "200, 250, 300, 350, 400 (Kenaikan tetap 50 bungkus/bulan)",
+                    "200, 240, 280, 320, 360 (Kenaikan tetap 40 bungkus/bulan)",
+                    "200, 260, 320, 380, 440 (Kenaikan tetap 60 bungkus/bulan)",
+                    "200, 300, 400, 500, 600 (Kenaikan tetap 100 bungkus/bulan)"
+                ],
+                correctIndex: 0,
+                xp: 30,
+                explanation: "Diketahui S₅ = 1.500, a = 200, dan n = 5.<br>Mencari beda (b):<br>1.500 = (5/2) × [2(200) + (5 - 1)b]<br>1.500 = 2,5 × (400 + 4b)<br>600 = 400 + 4b → 4b = 200 → <strong>b = 50</strong>.<br>Maka susunan produksi bulan ke-1 hingga ke-5 adalah: <strong>200, 250, 300, 350, 400</strong> (Jumlah = 1.500)."
+            }
+        ];
+
+        /**
+         * Interactive Simulation Controller (Lab Simulasi)
+         */
+        const sim = {
+            type: 'aritmatika', // 'aritmatika' | 'geometri'
+            a: 2,
+            br: 3, // b for aritmatika, r for geometri
+            n: 6,
+            values: [],
+
+            setType(newType) {
+                this.type = newType;
+                const btnArit = document.getElementById('sim-type-arit');
+                const btnGeom = document.getElementById('sim-type-geom');
+                const sliderBr = document.getElementById('sim-slider-br');
+                const labelBr = document.getElementById('sim-label-br');
+                const hintBr = document.getElementById('sim-hint-br');
+
+                if (newType === 'aritmatika') {
+                    btnArit.className = "py-2.5 px-3 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow";
+                    btnGeom.className = "py-2.5 px-3 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200";
+                    labelBr.textContent = "Beda (b):";
+                    hintBr.textContent = "Setiap suku ditambah secara tetap dengan nilai b.";
+                    sliderBr.min = -2;
+                    sliderBr.max = 6;
+                    sliderBr.step = 1;
+                    sliderBr.value = 3;
+                } else {
+                    btnGeom.className = "py-2.5 px-3 rounded-xl font-bold text-sm bg-emerald-600 text-white shadow";
+                    btnArit.className = "py-2.5 px-3 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200";
+                    labelBr.textContent = "Rasio (r):";
+                    hintBr.textContent = "Setiap suku dikalikan secara tetap dengan rasio r.";
+                    sliderBr.min = 0.5;
+                    sliderBr.max = 3;
+                    sliderBr.step = 0.5;
+                    sliderBr.value = 2;
+                }
+                audioEngine.playTone('click');
+                this.update();
+            },
+
+            update() {
+                this.a = parseFloat(document.getElementById('sim-slider-a').value);
+                this.br = parseFloat(document.getElementById('sim-slider-br').value);
+                this.n = parseInt(document.getElementById('sim-slider-n').value);
+
+                document.getElementById('sim-val-a').textContent = this.a;
+                document.getElementById('sim-val-br').textContent = this.br;
+                document.getElementById('sim-val-n').textContent = this.n;
+
+                this.values = [];
+                let sum = 0;
+
+                for (let i = 1; i <= this.n; i++) {
+                    let val = 0;
+                    if (this.type === 'aritmatika') {
+                        val = this.a + (i - 1) * this.br;
+                    } else {
+                        val = this.a * Math.pow(this.br, i - 1);
+                    }
+                    // Round cleanly to max 2 decimals
+                    val = Math.round(val * 100) / 100;
+                    this.values.push(val);
+                    sum += val;
+                }
+                sum = Math.round(sum * 100) / 100;
+
+                const lastVal = this.values[this.values.length - 1];
+                document.getElementById('sim-un-label').textContent = `U${this.n}`;
+                document.getElementById('sim-sn-label').textContent = `S${this.n}`;
+                document.getElementById('sim-un-result').textContent = lastVal;
+                document.getElementById('sim-sn-result').textContent = sum;
+
+                const formulaBadge = document.getElementById('sim-formula-badge');
+                if (this.type === 'aritmatika') {
+                    formulaBadge.textContent = `Uₙ = ${this.a} + (n - 1)(${this.br})`;
+                    formulaBadge.className = "font-mono text-xs font-bold bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full";
+                } else {
+                    formulaBadge.textContent = `Uₙ = ${this.a} · (${this.br})ⁿ⁻¹`;
+                    formulaBadge.className = "font-mono text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full";
+                }
+
+                // Render sequence chips
+                const listEl = document.getElementById('sim-sequence-list');
+                listEl.innerHTML = this.values.map((v, idx) => `
+                    <div class="flex items-center gap-1.5">
+                        <div class="bg-white border-2 ${this.type === 'aritmatika' ? 'border-indigo-200' : 'border-emerald-200'} px-3 py-1.5 rounded-xl text-center shadow-sm">
+                            <span class="block text-[10px] font-bold text-slate-400">U${idx + 1}</span>
+                            <span class="font-display font-bold text-sm text-slate-800">${v}</span>
+                        </div>
+                        ${idx < this.values.length - 1 ? `<span class="text-xs font-bold ${this.type === 'aritmatika' ? 'text-indigo-500' : 'text-emerald-500'}">${this.type === 'aritmatika' ? (this.br >= 0 ? '+' + this.br : this.br) : '×' + this.br}</span>` : ''}
+                    </div>
+                `).join('');
+
+                this.drawCanvas();
+            },
+
+            drawCanvas() {
+                const canvas = document.getElementById('simCanvas');
+                if (!canvas) return;
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                const ctx = canvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+
+                const w = rect.width;
+                const h = rect.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const padding = { top: 32, right: 24, bottom: 34, left: 36 };
+                const chartW = w - padding.left - padding.right;
+                const chartH = h - padding.top - padding.bottom;
+
+                const maxVal = Math.max(...this.values, 5);
+                const minVal = Math.min(...this.values, 0);
+                const range = (maxVal - minVal) || 1;
+
+                // Baseline Y (where value = 0)
+                const zeroY = padding.top + (maxVal / range) * chartH;
+
+                // Draw grid lines
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padding.left, zeroY);
+                ctx.lineTo(w - padding.right, zeroY);
+                ctx.stroke();
+
+                const count = this.values.length;
+                const slotW = chartW / count;
+                const barW = Math.min(44, slotW * 0.6);
+
+                const points = [];
+
+                this.values.forEach((val, idx) => {
+                    const cx = padding.left + slotW * idx + slotW / 2;
+                    const barHeight = (Math.abs(val) / range) * chartH;
+                    const barY = val >= 0 ? zeroY - barHeight : zeroY;
+
+                    // Gradient fill
+                    const grad = ctx.createLinearGradient(0, barY, 0, barY + barHeight);
+                    if (this.type === 'aritmatika') {
+                        grad.addColorStop(0, '#4F46E5');
+                        grad.addColorStop(1, '#38BDF8');
+                    } else {
+                        grad.addColorStop(0, '#059669');
+                        grad.addColorStop(1, '#34D399');
+                    }
+
+                    // Draw rounded bar
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - barW / 2, barY, barW, Math.max(barHeight, 4), 6);
+                    ctx.fill();
+
+                    // Value text above/below bar
+                    ctx.fillStyle = '#1E293B';
+                    ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
+                    ctx.textAlign = 'center';
+                    const textY = val >= 0 ? barY - 6 : barY + barHeight + 14;
+                    ctx.fillText(val, cx, textY);
+
+                    // X-axis label (U1, U2...)
+                    ctx.fillStyle = '#64748B';
+                    ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(`U${idx + 1}`, cx, h - 10);
+
+                    points.push({ x: cx, y: val >= 0 ? barY : barY + barHeight });
+                });
+
+                // Draw trend line connecting tops of bars
+                if (points.length > 1) {
+                    ctx.strokeStyle = '#F59E0B';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(points[0].x, points[0].y);
+                    for (let i = 1; i < points.length; i++) {
+                        ctx.lineTo(points[i].x, points[i].y);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Dots on trend line
+                    points.forEach(pt => {
+                        ctx.fillStyle = '#F59E0B';
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+            }
+        };
+
+        /**
+         * Quiz & Bloom Level Manager (Arena Misi C1-C6)
+         */
+        const quiz = {
+            currentIndex: 0,
+            userAnswers: {}, // { questionId: selectedOptionIndex }
+
+            init() {
+                this.renderLevelPills();
+                this.renderQuestion(0);
+            },
+
+            renderLevelPills() {
+                const container = document.getElementById('level-selector');
+                container.innerHTML = BLOOM_QUESTIONS.map((q, idx) => {
+                    const answered = this.userAnswers[q.id] !== undefined;
+                    const isCorrect = answered && this.userAnswers[q.id] === q.correctIndex;
+                    const isActive = idx === this.currentIndex;
+
+                    let badgeStyle = "bg-white border-slate-200 text-slate-600 hover:bg-slate-50";
+                    if (isActive) {
+                        badgeStyle = "bg-indigo-600 border-indigo-800 text-white shadow-md scale-105";
+                    } else if (isCorrect) {
+                        badgeStyle = "bg-emerald-100 border-emerald-400 text-emerald-800";
+                    } else if (answered) {
+                        badgeStyle = "bg-rose-100 border-rose-300 text-rose-800";
+                    }
+
+                    return `
+                        <button onclick="quiz.renderQuestion(${idx})" class="p-2.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center ${badgeStyle}">
+                            <span>Level C${idx + 1}</span>
+                            <span class="text-[10px] font-sans font-semibold opacity-80">
+                                ${isCorrect ? '<i class="fa-solid fa-circle-check"></i> Selesai' : (answered ? '<i class="fa-solid fa-rotate-left"></i> Ulangi' : `+${q.xp} XP`)}
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+            },
+
+            renderQuestion(index) {
+                this.currentIndex = index;
+                const q = BLOOM_QUESTIONS[index];
+                this.renderLevelPills();
+
+                document.getElementById('q-bloom-badge').textContent = q.bloom;
+                document.getElementById('q-topic-badge').textContent = q.topic;
+                document.getElementById('q-icon-box').innerHTML = `<i class="fa-solid ${q.icon}"></i>`;
+                document.getElementById('q-context-title').textContent = q.contextTitle;
+                document.getElementById('q-text').innerHTML = q.text;
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const chosen = this.userAnswers[q.id];
+
+                const optionsHtml = q.options.map((opt, optIdx) => {
+                    let btnClass = "bg-white hover:bg-indigo-50/60 border-slate-200 text-slate-800";
+                    let letterClass = "bg-slate-100 text-slate-700";
+
+                    if (chosen !== undefined) {
+                        if (optIdx === q.correctIndex) {
+                            btnClass = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200";
+                            letterClass = "bg-emerald-500 text-white";
+                        } else if (optIdx === chosen) {
+                            btnClass = "bg-rose-50 border-rose-500 text-rose-950";
+                            letterClass = "bg-rose-500 text-white";
+                        }
+                    }
+
+                    return `
+                        <button onclick="quiz.selectOption(${optIdx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${btnClass}">
+                            <span class="w-8 h-8 rounded-xl font-display font-bold text-sm flex items-center justify-center shrink-0 ${letterClass}">
+                                ${letters[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base font-medium leading-snug">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                document.getElementById('q-options').innerHTML = optionsHtml;
+
+                // Show or hide feedback box
+                const fbBox = document.getElementById('q-feedback-box');
+                if (chosen !== undefined) {
+                    const isCorrect = chosen === q.correctIndex;
+                    fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+                    const fbIcon = document.getElementById('q-feedback-icon');
+                    const fbTitle = document.getElementById('q-feedback-title');
+                    const fbMsg = document.getElementById('q-feedback-msg');
+
+                    if (isCorrect) {
+                        fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                        fbIcon.className = "w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white text-lg shrink-0";
+                        fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                        fbTitle.textContent = "Luar Biasa! Jawabanmu Benar";
+                        fbTitle.className = "font-display font-bold text-lg text-emerald-900";
+                        fbMsg.textContent = `Kamu berhasil menyelesaikan tantangan level ${q.bloom} dan memperoleh +${q.xp} XP!`;
+                        fbMsg.className = "text-sm mt-0.5 font-medium text-emerald-800";
+                    } else {
+                        fbBox.classList.add('bg-rose-50', 'border-rose-300');
+                        fbIcon.className = "w-10 h-10 rounded-full bg-rose-500 flex items-center justify-center text-white text-lg shrink-0";
+                        fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                        fbTitle.textContent = "Kurang Tepat, Mari Pelajari Pembahasannya!";
+                        fbTitle.className = "font-display font-bold text-lg text-rose-900";
+                        fbMsg.textContent = "Jangan menyerah! Perhatikan langkah penyelesaian di bawah ini, lalu kamu bisa mencoba memilih jawaban yang benar.";
+                        fbMsg.className = "text-sm mt-0.5 font-medium text-rose-800";
+                    }
+                    document.getElementById('q-explanation').innerHTML = q.explanation;
+                } else {
+                    fbBox.classList.add('hidden');
+                }
+
+                // Prev / Next button states
+                document.getElementById('btn-prev-q').disabled = index === 0;
+                const nextBtn = document.getElementById('btn-next-q');
+                if (index === BLOOM_QUESTIONS.length - 1) {
+                    nextBtn.innerHTML = `Ke Rangkuman <i class="fa-solid fa-flag-checkered"></i>`;
+                } else {
+                    nextBtn.innerHTML = `Soal Berikutnya <i class="fa-solid fa-chevron-right"></i>`;
+                }
+            },
+
+            selectOption(optIdx) {
+                const q = BLOOM_QUESTIONS[this.currentIndex];
+                const previouslyCorrect = this.userAnswers[q.id] === q.correctIndex;
+                this.userAnswers[q.id] = optIdx;
+
+                const isCorrect = optIdx === q.correctIndex;
+                if (isCorrect) {
+                    audioEngine.playTone('success');
+                    if (!previouslyCorrect) {
+                        app.addScore(q.xp);
+                        app.markMissionComplete(q.id);
+                    }
+                } else {
+                    audioEngine.playTone('error');
+                }
+
+                this.renderQuestion(this.currentIndex);
+            },
+
+            prevQuestion() {
+                if (this.currentIndex > 0) {
+                    audioEngine.playTone('click');
+                    this.renderQuestion(this.currentIndex - 1);
+                }
+            },
+
+            nextQuestion() {
+                audioEngine.playTone('click');
+                if (this.currentIndex < BLOOM_QUESTIONS.length - 1) {
+                    this.renderQuestion(this.currentIndex + 1);
+                } else {
+                    app.navigate('refleksi');
+                }
+            },
+
+            readCurrentQuestion() {
+                const q = BLOOM_QUESTIONS[this.currentIndex];
+                const plainText = q.text.replace(/<[^>]*>?/gm, '');
+                audioEngine.speak(`Soal level ${q.bloom}. ${q.contextTitle}. ${plainText}`);
+            }
+        };
+
+        /**
+         * Main Application Controller (State, Navigation, Progress)
+         */
+        const app = {
+            state: {
+                currentView: 'home',
+                score: 0,
+                completedMissions: [], // array of question IDs
+                visitedSections: ['home']
+            },
+
+            init() {
+                // Load saved progress if available
+                try {
+                    const saved = localStorage.getItem('mathquest_xi_state');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        this.state = { ...this.state, ...parsed };
+                        if (parsed.completedMissions) {
+                            parsed.completedMissions.forEach(id => {
+                                const q = BLOOM_QUESTIONS.find(item => item.id === id);
+                                if (q) quiz.userAnswers[id] = q.correctIndex;
+                            });
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Storage unavailable');
+                }
+
+                quiz.init();
+                sim.update();
+                this.updateHUD();
+
+                window.addEventListener('resize', () => {
+                    if (this.state.currentView === 'simulasi') {
+                        sim.drawCanvas();
+                    }
+                });
+            },
+
+            saveState() {
+                try {
+                    localStorage.setItem('mathquest_xi_state', JSON.stringify(this.state));
+                } catch (e) {}
+            },
+
+            navigate(viewName) {
+                this.state.currentView = viewName;
+                if (!this.state.visitedSections.includes(viewName)) {
+                    this.state.visitedSections.push(viewName);
+                    this.addScore(5); // Exploration XP
+                }
+
+                // Hide all views
+                document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+                // Show target view
+                const target = document.getElementById(`view-${viewName}`);
+                if (target) target.classList.remove('hidden');
+
+                // Update nav buttons
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    if (btn.dataset.nav === viewName) {
+                        btn.className = "nav-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors bg-indigo-600 text-white shadow-sm";
+                    } else {
+                        btn.className = "nav-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors text-slate-600 hover:bg-slate-100";
+                    }
+                });
+
+                if (viewName === 'simulasi') {
+                    setTimeout(() => sim.drawCanvas(), 50);
+                }
+
+                audioEngine.playTone('click');
+                this.updateHUD();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            switchMateriTab(tab) {
+                ['aritmatika', 'geometri', 'perbandingan'].forEach(t => {
+                    document.getElementById(`materi-${t}`).classList.add('hidden');
+                    const btn = document.getElementById(`tab-mat-${t}`);
+                    btn.className = "px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 transition-all";
+                });
+                document.getElementById(`materi-${tab}`).classList.remove('hidden');
+                const activeBtn = document.getElementById(`tab-mat-${tab}`);
+                activeBtn.className = "px-4 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white transition-all shadow";
+                audioEngine.playTone('click');
+            },
+
+            quickCheck(btnEl, isCorrect, message) {
+                const parent = btnEl.parentElement;
+                const feedbackEl = parent.nextElementSibling;
+                feedbackEl.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+                if (isCorrect) {
+                    audioEngine.playTone('success');
+                    feedbackEl.classList.add('text-emerald-700');
+                    feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${message}`;
+                    if (!btnEl.dataset.rewarded) {
+                        btnEl.dataset.rewarded = "true";
+                        this.addScore(10);
+                    }
+                } else {
+                    audioEngine.playTone('error');
+                    feedbackEl.classList.add('text-rose-700');
+                    feedbackEl.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> ${message}`;
+                }
+            },
+
+            addScore(points) {
+                this.state.score += points;
+                this.updateHUD();
+                this.saveState();
+            },
+
+            markMissionComplete(qId) {
+                if (!this.state.completedMissions.includes(qId)) {
+                    this.state.completedMissions.push(qId);
+                    this.updateHUD();
+                    this.saveState();
+                }
+            },
+
+            updateHUD() {
+                const score = this.state.score;
+                const missionsDone = this.state.completedMissions.length;
+                const totalMissions = BLOOM_QUESTIONS.length;
+
+                // Calculate overall progress percentage
+                const sectionWeight = (this.state.visitedSections.length / 5) * 40;
+                const missionWeight = (missionsDone / totalMissions) * 60;
+                const progressPct = Math.min(100, Math.round(sectionWeight + missionWeight));
+
+                document.getElementById('hud-score').textContent = `${score} XP`;
+                document.getElementById('hud-progress-bar').style.width = `${progressPct}%`;
+                document.getElementById('hud-progress-text').textContent = `${progressPct}%`;
+                document.getElementById('arena-completed-count').textContent = `${missionsDone} / ${totalMissions}`;
+
+                // Determine Level & Rank
+                let levelTitle = "Level 1: Pemula";
+                let rankTitle = "Penjelajah Pola Pemula";
+                if (score >= 120 && missionsDone === 6) {
+                    levelTitle = "Level 4: Master";
+                    rankTitle = "Grandmaster Barisan & Deret";
+                } else if (score >= 70) {
+                    levelTitle = "Level 3: Analis";
+                    rankTitle = "Analis Pola Matematika";
+                } else if (score >= 30) {
+                    levelTitle = "Level 2: Praktisi";
+                    rankTitle = "Praktisi Deret Muda";
+                }
+
+                document.getElementById('hud-level').textContent = levelTitle;
+                document.getElementById('ref-rank-title').textContent = rankTitle;
+                document.getElementById('ref-score-detail').textContent = `Skor: ${score} XP • Misi C1–C6: ${missionsDone}/${totalMissions}`;
+            },
+
+            toggleAudio() {
+                audioEngine.enabled = !audioEngine.enabled;
+                const icon = document.getElementById('audio-icon');
+                const label = document.getElementById('audio-label');
+
+                if (audioEngine.enabled) {
+                    icon.className = "fa-solid fa-volume-high text-indigo-600";
+                    label.textContent = "Suara Aktif";
+                    this.showToast("Narasi suara dan efek audio diaktifkan.");
+                } else {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                    icon.className = "fa-solid fa-volume-xmark text-slate-400";
+                    label.textContent = "Suara Mati";
+                    this.showToast("Suara dimatikan.");
+                }
+            },
+
+            speakText(text) {
+                if (!audioEngine.enabled) {
+                    this.showToast("Aktifkan tombol Suara di pojok kanan atas terlebih dahulu.");
+                    return;
+                }
+                audioEngine.speak(text);
+                this.showToast("Memutar narasi penjelasan...");
+            },
+
+            saveReflection() {
+                const notes = document.getElementById('ref-notes').value.trim();
+                audioEngine.playTone('success');
+                this.addScore(10);
+                this.showToast(notes ? "Catatan refleksi berhasil disimpan! (+10 XP)" : "Refleksi pencapaianmu berhasil dicatat! (+10 XP)");
+            },
+
+            resetProgress() {
+                localStorage.removeItem('mathquest_xi_state');
+                this.state = {
+                    currentView: 'home',
+                    score: 0,
+                    completedMissions: [],
+                    visitedSections: ['home']
+                };
+                quiz.userAnswers = {};
+                quiz.renderQuestion(0);
+                this.updateHUD();
+                this.navigate('home');
+                this.showToast("Progres belajar telah diatur ulang ke awal.");
+            },
+
+            showToast(msg) {
+                const toast = document.getElementById('toast-box');
+                document.getElementById('toast-msg').textContent = msg;
+                toast.classList.remove('hidden');
+                clearTimeout(this._toastTimer);
+                this._toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3200);
+            }
+        };
+
+        // Initialize application once DOM is fully loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
